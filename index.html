@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050818">
+<title>六点雨报 · 浙警院明早 6 点会不会下雨</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+  :root{
+    --ink:#eef3ff; --ink2:#a9b6dc; --ink3:#7381ab;
+    --line:rgba(160,185,255,.16);
+    --card:rgba(18,27,61,.60);
+    --rain:#6fb6ff; --rain2:#8fe3ff; --gold:#ffcf6b; --gold2:#ffe3a8; --pink:#ff8fc7; --mint:#7cf2c8;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  html{overflow-x:hidden}
+  body{overflow-x:clip; min-height:100vh; color:var(--ink);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(1100px 700px at 88% -8%, rgba(255,176,96,.10), transparent 62%),
+      radial-gradient(900px 640px at 6% 0%, rgba(88,120,255,.20), transparent 62%),
+      linear-gradient(180deg,#050818 0%, #0a1130 46%, #0d1738 100%);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+  }
+  #fx{position:fixed; inset:0; z-index:0; pointer-events:none}
+  main{position:relative; z-index:1; width:min(1080px, 100%); margin:0 auto; padding:0 20px 56px; display:flex; flex-direction:column; gap:18px}
+
+  /* ===== 顶部 ===== */
+  .top{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:22px 4px 6px; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:12px}
+  .brand-logo{width:42px; height:42px; border-radius:14px; display:grid; place-items:center; font-size:22px;
+    background:linear-gradient(140deg, rgba(111,182,255,.32), rgba(60,80,180,.28)); border:1px solid rgba(143,227,255,.35);
+    box-shadow:0 8px 26px -10px rgba(111,182,255,.6)}
+  .brand h1{margin:0; font-size:21px; font-weight:900; letter-spacing:.04em}
+  .brand-pill{font-size:11.5px; color:var(--ink2); padding:3px 9px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.04); white-space:nowrap}
+  .top-right{display:flex; align-items:center; gap:10px}
+  .clock{font-size:12.5px; color:var(--ink2); font-variant-numeric:tabular-nums; padding:7px 12px; border-radius:999px; background:rgba(255,255,255,.045); border:1px solid var(--line); white-space:nowrap}
+  .clock b{color:var(--ink); font-weight:700; margin-left:4px; letter-spacing:.02em}
+  .btn{appearance:none; cursor:pointer; font-family:inherit; font-size:13px; font-weight:700; color:var(--ink);
+    padding:8px 15px; border-radius:999px; border:1px solid rgba(143,227,255,.32); background:rgba(111,182,255,.13);
+    transition:transform .15s ease, background .2s ease, opacity .2s ease}
+  .btn:hover{background:rgba(111,182,255,.24)}
+  .btn:active{transform:scale(.96)}
+  .btn[disabled]{opacity:.55; cursor:default}
+  .btn.ghost{background:rgba(255,255,255,.05); border-color:var(--line)}
+
+  /* ===== 通用卡片 ===== */
+  .card{position:relative; border-radius:26px; background:var(--card); border:1px solid var(--line);
+    box-shadow:0 30px 80px -40px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px)}
+  section.card{padding:26px 30px}
+  .sec-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px 16px; margin-bottom:16px; flex-wrap:wrap}
+  .sec-head h2{margin:0; font-size:17px; font-weight:800; display:flex; align-items:center; gap:10px; letter-spacing:.02em}
+  .sec-head h2 i{display:inline-block; width:4px; height:16px; border-radius:2px; background:linear-gradient(180deg,var(--rain2),var(--rain))}
+  .sec-head span{color:var(--ink3); font-size:12.5px}
+
+  .banner{padding:12px 16px; border-radius:14px; background:rgba(255,255,255,.055); border:1px solid var(--line); color:var(--ink2); font-size:13px; line-height:1.6}
+  .banner.warn{background:rgba(255,170,80,.12); border-color:rgba(255,190,110,.36); color:#ffd9a6}
+
+  /* ===== 主判定 Hero ===== */
+  .hero{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,.72fr); gap:14px 30px; padding:30px 34px 26px; overflow:hidden}
+  .hero::before{content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(560px 340px at 84% 8%, rgba(111,182,255,.22), transparent 66%)}
+  .hero.is-dry::before{background:radial-gradient(560px 340px at 84% 8%, rgba(255,199,107,.15), transparent 66%)}
+  .hero.is-snow::before{background:radial-gradient(560px 340px at 84% 8%, rgba(200,228,255,.24), transparent 66%)}
+  .hero > *{position:relative}
+  .kicker{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:var(--rain2);
+    letter-spacing:.05em; padding:6px 12px; border-radius:999px; background:rgba(111,182,255,.12); border:1px solid rgba(143,227,255,.28)}
+  .hero.is-dry .kicker{color:var(--gold2); background:rgba(255,199,107,.10); border-color:rgba(255,207,107,.3)}
+  .kicker .dot{width:6px; height:6px; border-radius:50%; background:currentColor; box-shadow:0 0 10px currentColor; animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.35; transform:scale(.8)}}
+  .loc{margin-top:16px; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; font-size:15px; font-weight:700}
+  .loc .pin{font-size:15px}
+  .loc-sub{font-size:12.5px; font-weight:500; color:var(--ink3)}
+  .verdict{margin-top:10px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .v-icon{font-size:clamp(40px, 6vw, 64px); line-height:1; filter:drop-shadow(0 8px 24px rgba(111,182,255,.35))}
+  .v-text{font-size:clamp(46px, 7.4vw, 84px); font-weight:900; line-height:1.08; letter-spacing:.03em;
+    background:linear-gradient(100deg,#a9d6ff 0%, #6fb6ff 48%, #a2ecff 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 10px 30px rgba(90,150,255,.28))}
+  .hero.is-dry .v-text{background-image:linear-gradient(100deg,#ffe9bd 0%, #ffc76b 55%, #ffe1a1 100%); filter:drop-shadow(0 10px 30px rgba(255,180,90,.18))}
+  .hero.is-snow .v-text{background-image:linear-gradient(100deg,#ffffff 0%, #b9dbff 60%, #eaf6ff 100%)}
+  .v-sub{margin-top:8px; font-size:14.5px; color:var(--ink2); line-height:1.6}
+  .v-sub b{color:var(--ink)}
+  .cd{margin-top:18px; display:inline-flex; align-items:baseline; gap:10px; font-size:13px; color:var(--ink2);
+    padding:9px 14px; border-radius:14px; background:rgba(255,255,255,.045); border:1px solid var(--line)}
+  .cd b{font-size:19px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums; letter-spacing:.04em}
+  .recap{margin-top:12px; display:inline-block; font-size:12.5px; line-height:1.7; color:var(--ink2);
+    padding:6px 12px; border-radius:14px; background:rgba(255,255,255,.04); border:1px dashed rgba(160,185,255,.25)}
+  .recap b{color:var(--ink); font-weight:700}
+  .recap.wet b{color:var(--rain2)}
+
+  .hero-side{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px}
+  .ring{--p:0; width:172px; height:172px; border-radius:50%; display:grid; place-items:center; flex:none;
+    background:conic-gradient(var(--ringc, var(--rain)) calc(var(--p) * 1%), rgba(255,255,255,.08) 0);
+    box-shadow:0 0 46px -8px rgba(111,182,255,.35)}
+  .ring-in{width:136px; height:136px; border-radius:50%; background:#0c1436; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    box-shadow:inset 0 0 24px rgba(0,0,0,.55)}
+  .ring-in b{font-size:40px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums}
+  .ring-in b i{font-style:normal; font-size:18px; font-weight:700; opacity:.8; margin-left:1px}
+  .ring-in span{font-size:12px; color:var(--ink2); letter-spacing:.06em}
+  /* 三个关键数字：放大、做明显 */
+  .stats{grid-column:1 / -1; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; margin-top:2px}
+  .stat{display:flex; align-items:center; gap:14px; padding:16px 20px; border-radius:18px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.11); min-width:0}
+  .s-ico{font-size:28px; line-height:1; flex:none; filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+  .s-body{display:flex; flex-direction:column; gap:2px; min-width:0}
+  .s-lab{font-size:12.5px; color:var(--ink3); letter-spacing:.08em}
+  .s-val{font-size:clamp(24px, 2.5vw, 32px); font-weight:900; line-height:1.15; color:#fff; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .s-val i{font-style:normal; font-size:.52em; font-weight:700; color:var(--ink2); margin-left:3px}
+
+  .tl{grid-column:1 / -1; margin-top:6px; padding-top:16px; border-top:1px solid rgba(160,185,255,.12)}
+  .tl-cap{font-size:12px; color:var(--ink3); letter-spacing:.05em; margin-bottom:8px}
+  .tl-cells{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px}
+  .tl-cell{display:flex; align-items:center; gap:9px; padding:10px 14px; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); min-width:0}
+  .tl-cell.focus{border-color:rgba(143,227,255,.5); background:rgba(111,182,255,.13)}
+  .hero.is-dry .tl-cell.focus{border-color:rgba(255,207,107,.42); background:rgba(255,199,107,.10)}
+  .tl-t{font-size:13px; font-weight:800; font-variant-numeric:tabular-nums}
+  .tl-ico{font-size:19px; line-height:1}
+  .tl-p{margin-left:auto; font-size:14px; font-weight:800; font-variant-numeric:tabular-nums}
+  .tl-mm{font-size:11.5px; color:var(--ink3); width:46px; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+
+  .empty{padding:26px 8px; text-align:center; color:var(--ink2); font-size:15px; line-height:1.7}
+
+  /* ===== 20:00 推送卡 ===== */
+  .congrats{display:flex; align-items:center; gap:22px; padding:24px 30px; overflow:hidden}
+  .congrats > *{position:relative; z-index:1}
+  .congrats.waiting{background:linear-gradient(120deg, rgba(46,60,118,.62), rgba(20,30,72,.62))}
+  .congrats.sad{background:linear-gradient(120deg, rgba(58,96,190,.46), rgba(38,58,138,.36) 52%, rgba(96,84,184,.30));
+    border-color:rgba(140,180,255,.5); box-shadow:0 26px 80px -34px rgba(90,140,255,.55), inset 0 1px 0 rgba(255,255,255,.14)}
+  .congrats.fight{background:linear-gradient(120deg, rgba(255,140,70,.34), rgba(255,96,96,.26) 50%, rgba(180,70,200,.22));
+    border-color:rgba(255,180,120,.55); box-shadow:0 26px 80px -34px rgba(255,120,70,.6), inset 0 1px 0 rgba(255,255,255,.16)}
+  .congrats.fight::after{content:""; position:absolute; left:50%; top:50%; width:140vmax; height:140vmax; margin:-70vmax 0 0 -70vmax; z-index:0; pointer-events:none;
+    background:conic-gradient(from 0deg, transparent 0 8%, rgba(255,225,170,.11) 10% 12%, transparent 14% 26%, rgba(255,200,160,.08) 28% 30%, transparent 32% 44%, rgba(255,180,200,.08) 46% 48%, transparent 50% 100%);
+    animation:spin 22s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .cg-icon{width:68px; height:68px; border-radius:22px; display:grid; place-items:center; font-size:34px; flex:none;
+    background:rgba(255,255,255,.08); border:1px solid var(--line)}
+  .cg-num{font-size:19px; font-weight:900; letter-spacing:.02em; color:#cfe4ff; font-variant-numeric:tabular-nums; line-height:1}
+  .cg-num i{font-style:normal; opacity:.6; margin:0 1px}
+  .congrats.sad .cg-icon{background:linear-gradient(140deg, rgba(143,200,255,.30), rgba(120,140,255,.22)); border-color:rgba(160,205,255,.5); box-shadow:0 0 30px -6px rgba(110,160,255,.6)}
+  .congrats.fight .cg-icon{background:linear-gradient(140deg, rgba(255,200,140,.35), rgba(255,120,110,.25)); border-color:rgba(255,200,150,.55); box-shadow:0 0 34px -4px rgba(255,150,80,.6)}
+  .cg-body{flex:1; min-width:0}
+  .cg-badge{display:inline-block; font-size:11.5px; font-weight:700; letter-spacing:.08em; color:var(--ink2);
+    padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.07); border:1px solid var(--line)}
+  .cg-badge.sad{color:#d5e8ff; border-color:rgba(160,205,255,.45); background:rgba(120,170,255,.16)}
+  .cg-badge.fight{color:#ffe6c8; border-color:rgba(255,205,150,.45); background:rgba(255,170,100,.16)}
+  .cg-title{margin-top:8px; font-size:clamp(25px, 3.6vw, 38px); font-weight:900; line-height:1.2; letter-spacing:.02em}
+  .cg-title b{font-variant-numeric:tabular-nums; font-weight:900; color:#bfe6ff}
+  .cg-title.sad{font-size:clamp(26px, 3.9vw, 46px);
+    background:linear-gradient(95deg,#dcefff 0%, #8fc8ff 46%, #b9b4ff 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 8px 26px rgba(90,140,255,.4))}
+  .cg-title.fight{font-size:clamp(30px, 4.6vw, 54px);
+    background:linear-gradient(95deg,#fff1c9 0%, #ffb15c 42%, #ff7c8a 96%); -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 8px 26px rgba(255,130,80,.38))}
+  .cg-sub{margin-top:8px; font-size:14px; color:var(--ink2); line-height:1.7}
+  .cg-sub b{color:var(--ink)}
+  .pv{display:inline-block; margin-top:8px; padding:5px 12px; border-radius:10px; font-size:13px; font-weight:700; line-height:1.65}
+  .pv.sad{color:#cfe4ff; background:rgba(111,160,255,.14); border:1px solid rgba(143,180,255,.36)}
+  .pv.fight{color:#ffd9b0; background:rgba(255,150,90,.14); border:1px solid rgba(255,180,120,.38)}
+  .cg-side{flex:none; display:flex; align-items:center; justify-content:center}
+  .mini-verdict{font-size:15px; font-weight:800; padding:10px 14px; border-radius:14px; white-space:nowrap;
+    background:rgba(255,255,255,.05); border:1px solid var(--line); color:#cfe0ff}
+  .mini-verdict.wet{color:#bfe6ff; border-color:rgba(143,227,255,.4); background:rgba(111,182,255,.12)}
+  .stamp{width:76px; height:76px; border-radius:50%; border:2px solid rgba(255,190,130,.8); color:#ffd0a0;
+    display:grid; place-items:center; text-align:center; font-weight:900; font-size:14px; line-height:1.15; letter-spacing:.06em;
+    transform:rotate(-11deg); box-shadow:inset 0 0 22px rgba(255,170,110,.28), 0 0 26px -6px rgba(255,140,90,.5)}
+
+  /* ===== 每小时降水概率图表（可左右拖动） ===== */
+  .ch-tabs{display:flex; gap:6px; overflow-x:auto; margin-bottom:12px; padding-bottom:2px; scrollbar-width:none}
+  .ch-tabs::-webkit-scrollbar{display:none}
+  .ch-tab{flex:0 0 auto; appearance:none; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:6px;
+    padding:7px 12px; border-radius:999px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.1);
+    color:var(--ink2); font-size:12.5px; font-weight:700; white-space:nowrap; transition:background .18s ease, border-color .18s ease}
+  .ch-tab:hover{background:rgba(255,255,255,.09)}
+  .ch-tab b{font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums}
+  .ch-tab .tab-dot{width:7px; height:7px; border-radius:50%; display:inline-block; flex:none}
+  .ch-tab.wet .tab-dot{background:#6fb6ff; box-shadow:0 0 8px rgba(111,182,255,.9)}
+  .ch-tab.dry .tab-dot{background:#ffc76b}
+  .ch-tab.on{background:linear-gradient(120deg, rgba(111,182,255,.3), rgba(143,227,255,.14)); border-color:rgba(143,227,255,.62); color:#fff}
+  .ch-tab.on span{color:#cfe8ff}
+  .ch-detail{display:flex; align-items:center; gap:6px 14px; flex-wrap:wrap; margin-bottom:8px; padding:10px 14px; border-radius:14px;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); font-size:13px; color:var(--ink2); min-height:44px}
+  .ch-detail .d-time{font-weight:800; color:#fff; font-variant-numeric:tabular-nums}
+  .ch-detail .d-wx{font-weight:700; color:var(--ink)}
+  .ch-detail .d-pop{font-weight:900; color:#bfe6ff; font-variant-numeric:tabular-nums}
+  .ch-detail .d-pop.dry{color:#ffd98f}
+  .ch-detail .d-mm{font-variant-numeric:tabular-nums}
+  .ch-detail .d-tag{margin-left:auto; padding:2px 10px; border-radius:999px; font-weight:800; font-size:12px; white-space:nowrap}
+  .ch-detail .d-tag.wet{color:#bfe6ff; background:rgba(111,182,255,.16); border:1px solid rgba(143,227,255,.4)}
+  .ch-detail .d-tag.dry{color:#ffe0a8; background:rgba(255,199,107,.10); border:1px solid rgba(255,207,107,.3)}
+
+  .h-body{--top:22px; --track:172px; display:flex; gap:8px}
+  .h-axis{position:relative; width:38px; flex:none; height:calc(var(--top) + var(--track) + 40px); font-size:11px; color:var(--ink3); font-variant-numeric:tabular-nums}
+  .h-axis span{position:absolute; right:0; transform:translateY(-50%); white-space:nowrap}
+  .h-axis .a100{top:var(--top)} .h-axis .a50{top:calc(var(--top) + var(--track) / 2)} .h-axis .a0{top:calc(var(--top) + var(--track))}
+  .h-scroll{flex:1; min-width:0; overflow-x:auto; overflow-y:hidden; padding-bottom:10px; cursor:grab; -webkit-overflow-scrolling:touch}
+  .h-scroll.dragging{cursor:grabbing; user-select:none; -webkit-user-select:none}
+  .h-scroll::-webkit-scrollbar{height:12px}
+  .h-scroll::-webkit-scrollbar-track{background:rgba(255,255,255,.08); border-radius:99px}
+  .h-scroll::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#5b9bff,#8fe3ff); border-radius:99px; border:2px solid rgba(12,20,54,.95)}
+  .h-scroll::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#86bcff,#b9f0ff)}
+  .h-drag{position:relative; height:14px; margin-top:4px; margin-left:46px; border-radius:99px; background:rgba(255,255,255,.09); cursor:pointer; touch-action:none}
+  .h-thumb{position:absolute; top:0; bottom:0; left:0; width:40px; border-radius:99px; cursor:grab; touch-action:none;
+    background:linear-gradient(90deg,#5b9bff,#8fe3ff); box-shadow:0 0 12px rgba(111,182,255,.45); display:flex; align-items:center; justify-content:center}
+  .h-thumb::after{content:""; width:18px; height:3px; border-radius:99px; background:rgba(7,18,48,.55)}
+  .h-drag.dragging .h-thumb{cursor:grabbing; background:linear-gradient(90deg,#86bcff,#b9f0ff)}
+  .h-plot{position:relative; width:max-content; min-width:100%; height:calc(var(--top) + var(--track) + 40px)}
+  .h-gl{position:absolute; left:0; right:0; height:1px; background:rgba(160,185,255,.14)}
+  .h-gl.g100{top:var(--top)} .h-gl.g0{top:calc(var(--top) + var(--track))}
+  .h-gl.g50{top:calc(var(--top) + var(--track) / 2); height:0; background:none; border-top:1.5px dashed rgba(143,227,255,.55)}
+  .h-cols{position:absolute; left:0; top:0; display:flex; gap:4px; z-index:1}
+  .h-col{flex:0 0 44px; width:44px; height:calc(var(--top) + var(--track) + 40px); display:flex; flex-direction:column; align-items:center; cursor:pointer}
+  .h-track{position:relative; width:100%; height:var(--track); margin-top:var(--top); border-radius:9px 9px 4px 4px; background:rgba(255,255,255,.04); transition:background .18s ease, box-shadow .18s ease}
+  .h-bar{position:absolute; left:6px; right:6px; bottom:0; min-height:3px; border-radius:7px 7px 3px 3px; transition:height .45s cubic-bezier(.2,.8,.2,1)}
+  .h-col.wet .h-bar{background:linear-gradient(180deg,#9fe7ff 0%, #5b9bff 100%); box-shadow:0 0 16px -4px rgba(111,182,255,.55)}
+  .h-col.dry .h-bar{background:linear-gradient(180deg,#ffe3aa 0%, #ffb65c 100%)}
+  .h-val{position:absolute; left:50%; transform:translateX(-50%); margin-bottom:4px; font-size:12px; font-weight:900; white-space:nowrap;
+    color:#bfe6ff; font-variant-numeric:tabular-nums; text-shadow:0 2px 8px rgba(0,0,0,.55)}
+  .h-col.dry .h-val{color:#ffd98f}
+  .h-val i{font-style:normal; font-size:.8em; font-weight:700; opacity:.85}
+  .h-time{margin-top:7px; font-size:11px; color:var(--ink3); white-space:nowrap; font-variant-numeric:tabular-nums}
+  .h-col.judge .h-time{color:#bfe6ff; font-weight:800}
+  .h-flag{margin-top:2px; font-size:9.5px; font-weight:800; color:#071230; background:linear-gradient(90deg,#8fe3ff,#6fb6ff); padding:1px 5px; border-radius:99px; white-space:nowrap}
+  .h-col.sel .h-track{background:rgba(255,255,255,.10); box-shadow:0 0 0 1.5px rgba(255,255,255,.4)}
+  .h-col.judge.sel .h-track{box-shadow:0 0 0 1.5px rgba(143,227,255,.75)}
+  .ch-foot{margin-top:12px; display:flex; align-items:center; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--ink2)}
+  .ch-foot .lg{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
+  .ch-foot .dot{width:10px; height:10px; border-radius:3px; display:inline-block}
+  .ch-foot .dot.wet{background:linear-gradient(180deg,#9fe7ff,#5b9bff)}
+  .ch-foot .dot.dry{background:linear-gradient(180deg,#ffe3aa,#ffb65c)}
+  .ch-foot .ln{width:20px; height:0; border-top:1.5px dashed rgba(143,227,255,.7); display:inline-block}
+  .ch-foot .drag-tip{color:var(--ink3)}
+  .ch-sum{margin-left:auto; color:var(--ink); font-weight:700}
+
+  /* ===== 7 天列表 ===== */
+  .wk-row{display:grid; grid-template-columns:104px minmax(0,1.45fr) minmax(0,1.05fr) 98px 172px; gap:12px; align-items:center; padding:13px 16px; border-radius:16px; transition:background .2s ease}
+  .wk-row + .wk-row{margin-top:6px}
+  .wk-head{padding:0 16px 4px; color:var(--ink3); font-size:12px; letter-spacing:.06em}
+  .wk-row.today{background:rgba(255,255,255,.045)}
+  .wk-row.target{background:linear-gradient(90deg, rgba(111,182,255,.14), rgba(111,182,255,.02)); box-shadow:inset 0 0 0 1px rgba(143,227,255,.36)}
+  .wk-date{display:flex; align-items:baseline; gap:7px; white-space:nowrap}
+  .wk-date b{font-size:17px; font-weight:800; font-variant-numeric:tabular-nums}
+  .wk-date span{font-size:12px; color:var(--ink3)}
+  .wk-row.today .wk-date span{color:var(--rain2); font-weight:700}
+  .wk-wx{display:flex; align-items:center; gap:8px; min-width:0; flex-wrap:wrap}
+  .wx-ico{font-size:20px; line-height:1}
+  .wx-name{font-size:14.5px; font-weight:700; white-space:nowrap}
+  .wx-meta{font-style:normal; font-size:12px; color:var(--ink3); white-space:nowrap; font-variant-numeric:tabular-nums}
+  .wk-pop{display:flex; align-items:center; gap:9px}
+  .bar{flex:1; min-width:44px; height:6px; border-radius:99px; background:rgba(255,255,255,.09); overflow:hidden}
+  .bar i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg, #5d9bff, #8fe3ff)}
+  .wk-row.dry .bar i{background:linear-gradient(90deg, #ffb85c, #ffe0a0)}
+  .wk-pop span{font-size:13.5px; font-weight:800; width:38px; text-align:right; font-variant-numeric:tabular-nums}
+  .wk-badge{display:flex; justify-content:flex-start}
+  .tag{display:inline-block; padding:5px 11px; border-radius:999px; font-size:12.5px; font-weight:800; letter-spacing:.03em; white-space:nowrap}
+  .tag.rain{color:#bfe6ff; background:rgba(111,182,255,.16); border:1px solid rgba(143,227,255,.4)}
+  .tag.snow{color:#eef8ff; background:rgba(200,228,255,.16); border:1px solid rgba(210,235,255,.45)}
+  .tag.dry{color:#ffe0a8; background:rgba(255,199,107,.10); border:1px solid rgba(255,207,107,.3)}
+  .wk-congr{display:flex; justify-content:flex-end}
+  .cg{display:inline-block; font-size:12.5px; font-weight:700; padding:5px 11px; border-radius:999px; white-space:nowrap}
+  .cg.yes{color:#cfe4ff; background:rgba(111,160,255,.16); border:1px solid rgba(143,180,255,.42)}
+  .cg.fight{color:#ffd9b0; background:rgba(255,150,90,.14); border:1px solid rgba(255,180,120,.38)}
+  .cg.no{color:var(--ink3); background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08)}
+  .cg.wait{color:#b9c8f2; background:rgba(255,255,255,.045); border:1px dashed rgba(160,185,255,.28)}
+
+  /* ===== 滨江各片区 ===== */
+  .dp-grid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px}
+  .dp{padding:16px 18px; border-radius:18px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); display:flex; flex-direction:column; gap:4px; min-width:0}
+  .dp.main{border-color:rgba(143,227,255,.45); background:linear-gradient(140deg, rgba(90,150,255,.2), rgba(255,255,255,.03)); box-shadow:0 16px 44px -24px rgba(111,182,255,.55)}
+  .dp-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .dp-name{font-size:15px; font-weight:800; white-space:nowrap}
+  .dp-flag{font-size:10.5px; font-weight:800; color:#071230; background:linear-gradient(90deg,#8fe3ff,#6fb6ff); padding:2px 8px; border-radius:999px; white-space:nowrap}
+  .dp-sub{font-size:11.5px; color:var(--ink3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .dp-res{margin-top:8px; display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+  .dp-v{font-size:17px; font-weight:900; color:#ffd98f; white-space:nowrap}
+  .dp.wet .dp-v{color:#9fd6ff}
+  .dp-p{font-size:13px; font-weight:800; color:var(--ink2); font-variant-numeric:tabular-nums}
+  .foot-note{margin-top:12px; font-size:12px; color:var(--ink3); line-height:1.7}
+
+  /* ===== 规则 ===== */
+  .rules-grid{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr); gap:20px 30px}
+  .rules-list{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px}
+  .rules-list li{position:relative; padding-left:22px; font-size:13.5px; color:var(--ink2); line-height:1.75}
+  .rules-list li::before{content:""; position:absolute; left:4px; top:.72em; width:6px; height:6px; border-radius:50%; background:var(--rain2); box-shadow:0 0 8px rgba(143,227,255,.8)}
+  .rules-list li b{color:var(--ink)}
+  .rule-card{display:flex; flex-direction:column; gap:12px; padding:18px; border-radius:18px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08)}
+  .rule-card h3{margin:0; font-size:14px; font-weight:800}
+  .rule-card p{margin:0; font-size:12.5px; color:var(--ink2); line-height:1.7}
+  .notif-btn{width:100%; padding:11px 14px; font-size:13px; border-radius:14px; text-align:center}
+  .notif-btn.on{background:rgba(124,242,200,.14); border-color:rgba(124,242,200,.45); color:#c8ffe9}
+
+  footer{text-align:center; color:var(--ink3); font-size:12px; line-height:1.9; padding:8px 10px 0}
+  footer b{color:var(--ink2); font-weight:600}
+  .mono{font-variant-numeric:tabular-nums}
+
+  /* ===== 响应式 ===== */
+  @media (max-width: 860px){
+    .rules-grid{grid-template-columns:1fr}
+    .wk-row{grid-template-columns:92px minmax(0,1.4fr) minmax(0,.95fr) 96px 150px; gap:9px; padding:12px 12px}
+  }
+  @media (max-width: 760px){
+    main{padding:0 14px 44px; gap:14px}
+    section.card{padding:20px 18px}
+    .top{padding:16px 2px 2px}
+    .brand h1{font-size:19px}
+    .clock{display:none}
+    .hero{grid-template-columns:1fr; padding:22px 18px 18px; gap:16px}
+    .hero-side{justify-content:center}
+    .ring{width:118px; height:118px}
+    .ring-in{width:92px; height:92px}
+    .ring-in b{font-size:27px}
+    .ring-in b i{font-size:13px}
+    .ring-in span{font-size:10px}
+    .stats{grid-template-columns:1fr; gap:8px}
+    .stat{padding:14px 16px; gap:14px}
+    .s-ico{font-size:26px}
+    .s-val{font-size:26px}
+    .tl-cells{gap:6px}
+    .tl-cell{flex-wrap:wrap; gap:2px 6px; padding:8px 9px}
+    .tl-mm{display:none}
+    .tl-p{margin-left:auto}
+    .congrats{padding:20px 18px; gap:12px 14px; flex-wrap:wrap}
+    .cg-icon{width:50px; height:50px; font-size:25px; border-radius:17px}
+    .cg-num{font-size:15px}
+    .cg-body{flex:1 1 calc(100% - 64px); min-width:0}
+    .cg-title{font-size:22px}
+    .cg-title.sad{font-size:24px}
+    .cg-title.fight{font-size:28px}
+    .cg-sub{font-size:13px}
+    .cg-side{flex:1 1 100%; margin-left:0; justify-content:flex-start}
+    .mini-verdict{font-size:13.5px; padding:8px 12px}
+    .stamp{width:62px; height:62px; font-size:12px; transform:rotate(-8deg)}
+    .h-body{--track:156px; gap:4px}
+    .h-axis{width:32px; font-size:10px}
+    .h-col{flex-basis:40px; width:40px}
+    .h-drag{margin-left:36px}
+    .h-val{font-size:11px}
+    .h-time{font-size:10.5px}
+    .ch-detail{padding:9px 12px; font-size:12.5px; gap:4px 10px}
+    .ch-tabs{margin-bottom:10px}
+    .ch-sum{margin-left:0; flex-basis:100%}
+    .wk-head{display:none}
+    .wk-row{grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"date badge" "wx pop" "congr congr"; row-gap:9px; column-gap:10px; padding:13px 14px}
+    .wk-date{grid-area:date} .wk-wx{grid-area:wx} .wk-pop{grid-area:pop; justify-content:flex-end} .wk-badge{grid-area:badge; justify-content:flex-end} .wk-congr{grid-area:congr; justify-content:flex-start}
+    .wk-pop .bar{display:none}
+    .dp-grid{grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px}
+    .dp.main{grid-column:span 2}
+    .dp{padding:14px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .kicker .dot{animation:none}
+    .congrats.fight::after{animation:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main>
+  <!-- ===== 顶部 ===== -->
+  <header class="top">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🌧️</div>
+      <h1>六点雨报</h1>
+      <span class="brand-pill">浙江警察学院 · 滨江</span>
+    </div>
+    <div class="top-right">
+      <div class="clock">北京时间<b id="clock">--:--:--</b></div>
+      <button class="btn" id="refreshBtn" type="button">刷新数据</button>
+    </div>
+  </header>
+
+  <div id="banner" hidden></div>
+
+  <!-- ===== 主判定 ===== -->
+  <section class="card hero" id="hero" aria-live="polite">
+    <div class="empty">正在获取浙警院明早 6 点的预报…</div>
+  </section>
+
+  <!-- ===== 20:00 推送卡 ===== -->
+  <section class="card congrats waiting" id="congrats" aria-live="polite"></section>
+
+  <!-- ===== 每小时降水概率图表 ===== -->
+  <section class="card" id="chartCard">
+    <div class="sec-head">
+      <h2><i></i>每小时降水概率 · 24 小时</h2>
+      <span>浙江警察学院 · 选一天看每个整点 · 按住图表左右拖动</span>
+    </div>
+    <div class="ch-tabs" id="chTabs"></div>
+    <div class="ch-detail" id="chDetail"></div>
+    <div id="chart"><div class="empty">加载中…</div></div>
+    <div class="ch-foot">
+      <span class="lg"><i class="dot wet"></i>会下雨（该小时）</span>
+      <span class="lg"><i class="dot dry"></i>不会下雨</span>
+      <span class="lg"><i class="ln"></i>50% 下雨线</span>
+      <span class="lg drag-tip">← 点击柱子看详情，按住可左右拖动 →</span>
+      <span class="ch-sum" id="chSum"></span>
+    </div>
+  </section>
+
+  <!-- ===== 7 天列表 ===== -->
+  <section class="card" id="weekCard">
+    <div class="sec-head">
+      <h2><i></i>未来 7 天 · 早上 6 点</h2>
+      <span>以浙江警察学院为准 · 含每日判定与前一天 20:00 推送</span>
+    </div>
+    <div id="weekBody"><div class="empty">加载中…</div></div>
+  </section>
+
+  <!-- ===== 滨江各片区 ===== -->
+  <section class="card" id="distCard">
+    <div class="sec-head">
+      <h2><i></i>滨江区各片区 · 同一时刻</h2>
+      <span id="distMeta">06:00 · 北京时间</span>
+    </div>
+    <div class="dp-grid" id="distGrid"></div>
+    <div class="foot-note">以上片区与浙警院使用同一套 Open-Meteo 逐小时预报；受数值模式网格分辨率（约 5–11 km）影响，相邻片区可能落在同一格点，数值相同属正常现象。</div>
+  </section>
+
+  <!-- ===== 规则 ===== -->
+  <section class="card" id="rulesCard">
+    <div class="sec-head">
+      <h2><i></i>怎么判定 · 怎么推送</h2>
+      <span>每天 06:00 播报 · 每晚 20:00 必推送</span>
+    </div>
+    <div class="rules-grid">
+      <ul class="rules-list">
+        <li>取 Open-Meteo 逐小时预报里 <b>06:00 整点</b>（北京时间）的数据，地点固定为 <b>浙江警察学院（滨文路 555 号，30.1712°N, 120.1510°E）</b>。</li>
+        <li>判定「<b>会下雨</b>」：06:00 降水概率 <b>≥ 50%</b>，或预计降水量 <b>≥ 0.1 mm</b>，或天气现象为雨 / 阵雨 / 雷雨 / 雪等降水天气。</li>
+        <li>每晚 <b>20:00</b> 看一次次日 06:00 的预报，<b>无论下不下雨都推送一条</b>：会下雨 →「<b>好伤心又不能遵守精五花了</b>」；不会下雨 →「<b>放弃幻想，准备斗争！</b>」。</li>
+        <li>每天 <b>06:00</b> 再播报一次当天结果；「未来 7 天」会标出每一天的判定和前一天 20:00 的推送状态。</li>
+      </ul>
+      <div class="rule-card">
+        <h3>🔔 推送</h3>
+        <p><b>豆包定时任务</b>每天 06:00、20:00 把结果推送到对话里：早上报今天下不下；晚上 20:00 <b>无论下不下雨都会推</b>——下雨说「好伤心又不能遵守精五花了」，不下雨说「放弃幻想，准备斗争！」。</p>
+        <p>也可以让这个页面弹系统通知（<b>需要页面保持打开</b>，到点才会提醒）：</p>
+        <button class="btn ghost notif-btn" id="notifBtn" type="button">开启浏览器通知</button>
+        <p>天气数据每 10 分钟自动拉取一次，也可以点右上角「刷新数据」。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div id="updatedAt">正在连接天气数据…</div>
+    <div>数据来源：<b>Open-Meteo</b> 逐小时预报（CC BY 4.0）· 非气象部门官方预警，仅供参考</div>
+    <div>六点雨报 · 为浙警院 &amp; 滨江写的天气小站</div>
+  </footer>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= 基础常量 ================= */
+  var TZ = 8 * 3600 * 1000; // 北京时间固定 UTC+8
+  var API = 'https://api.open-meteo.com/v1/forecast';
+
+  var POINTS = [
+    { name:'浙江警察学院', sub:'滨文路555号 · 浦沿', lat:30.171191, lon:120.150982, main:true },
+    { name:'浦沿街道',     sub:'东冠路501号',        lat:30.164851, lon:120.161748 },
+    { name:'长河街道',     sub:'长江北路18号',       lat:30.178051, lon:120.189694 },
+    { name:'西兴街道',     sub:'滨江区人民政府',     lat:30.2108,   lon:120.2072 },
+    { name:'奥体中心',     sub:'杭州奥体博览城',     lat:30.228173, lon:120.230349 },
+    { name:'白马湖',       sub:'白马湖国际会展中心', lat:30.161388, lon:120.202788 }
+  ];
+
+  // 构建时快照（2026-12-16 08:40 北京时间拉取）：仅在实时接口失败时兜底展示
+  var SNAPSHOT = {
+    at: '2026-12-16 08:40',
+    days: ['2026-12-16','2026-12-17','2026-12-18','2026-12-19','2026-12-20','2026-12-21','2026-12-22'],
+    points: [
+      { pop:[67,0,96,92,46,0,0], mm:[0.4,0,2.8,0.4,0,0,0],    code:[51,3,63,51,3,45,0],  temp:[3.0,1.9,4.3,6.6,2.7,-2.8,-0.5] },
+      { pop:[67,0,96,92,46,0,0], mm:[0.3,0,3.3,0.4,0,0,0],    code:[51,3,63,51,3,45,1],  temp:[3.4,2.5,4.8,6.8,3.1,-2.0,-0.5] },
+      { pop:[67,0,96,92,46,0,0], mm:[0.4,0,2.8,0.3,0,0,0],    code:[51,3,63,51,3,45,0],  temp:[3.6,2.3,5.0,7.1,3.3,-2.2,-0.5] },
+      { pop:[67,0,96,92,46,0,0], mm:[0.4,0,2.8,0.3,0,0,0],    code:[51,3,63,51,3,45,0],  temp:[3.6,2.3,5.0,7.1,3.3,-2.2,-0.5] },
+      { pop:[67,0,96,92,46,0,0], mm:[0.4,0,2.6,0.3,0.1,0,0],  code:[51,3,63,51,51,45,0], temp:[3.5,1.8,4.8,7.1,3.3,-2.3,-1.0] },
+      { pop:[67,0,96,92,46,0,0], mm:[0.4,0,2.8,0.3,0,0,0],    code:[51,3,63,51,3,45,0],  temp:[3.6,2.3,5.0,7.1,3.3,-2.2,-0.5] }
+    ]
+  };
+
+  var WMO = {
+    0:['晴','☀️'], 1:['晴间多云','🌤️'], 2:['多云','⛅'], 3:['阴','☁️'],
+    45:['雾','🌫️'], 48:['雾凇','🌫️'],
+    51:['小毛毛雨','🌦️'], 53:['毛毛雨','🌦️'], 55:['大毛毛雨','🌧️'], 56:['冻毛毛雨','🌧️'], 57:['强冻毛毛雨','🌧️'],
+    61:['小雨','🌧️'], 63:['中雨','🌧️'], 65:['大雨','🌧️'], 66:['冻雨','🌧️'], 67:['强冻雨','🌧️'],
+    71:['小雪','🌨️'], 73:['中雪','🌨️'], 75:['大雪','❄️'], 77:['米雪','🌨️'],
+    80:['阵雨','🌦️'], 81:['强阵雨','🌧️'], 82:['暴雨','⛈️'],
+    85:['阵雪','🌨️'], 86:['强阵雪','❄️'],
+    95:['雷阵雨','⛈️'], 96:['雷阵雨伴冰雹','⛈️'], 99:['强雷暴伴冰雹','⛈️']
+  };
+  var RAIN_CODES = {51:1,53:1,55:1,56:1,57:1,61:1,63:1,65:1,66:1,67:1,80:1,81:1,82:1,95:1,96:1,99:1};
+  var SNOW_CODES = {71:1,73:1,75:1,77:1,85:1,86:1};
+
+  // 每晚 20:00 必推的两句话（按用户原文，不得改写）
+  var MSG_RAIN = '好伤心又不能遵守精五花了';
+  var MSG_NO = '放弃幻想，准备斗争！';
+
+  // 已在 20:00 推送过的日期（仅用于页面展示，不影响实际推送）
+  try { if (!localStorage.getItem('zjpc_msg_rain')) localStorage.setItem('zjpc_msg_rain', MSG_RAIN); if (!localStorage.getItem('zjpc_msg_no')) localStorage.setItem('zjpc_msg_no', MSG_NO); } catch(e){}
+
+  var state = {
+    live: null, snap: null, source: 'none',
+    updatedAt: null, loading: true, error: null,
+    phase: '', cd6: 0, cd20: 0,
+    chartDay: 0, chartHour: 6,
+    notifOn: false
+  };
+  try { state.notifOn = localStorage.getItem('zjpc_rain_notif') === '1'; } catch(e){}
+
+  var fxState = { rain: false };
+
+  /* ================= 时间工具（北京时间） ================= */
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function bjParts(epoch){
+    var d = new Date((epoch == null ? Date.now() : epoch) + TZ);
+    return { y:d.getUTCFullYear(), m:d.getUTCMonth()+1, d:d.getUTCDate(), hh:d.getUTCHours(), mm:d.getUTCMinutes(), ss:d.getUTCSeconds(), wd:d.getUTCDay() };
+  }
+  function dateKey(y,m,d){ return y + '-' + pad(m) + '-' + pad(d); }
+  function epochOfBJ(y,m,d,hh,mm,ss){ return Date.UTC(y, m-1, d, hh||0, mm||0, ss||0) - TZ; }
+  function addDays(y,m,d,n){
+    var t = new Date(Date.UTC(y, m-1, d) + n * 86400000);
+    return { y:t.getUTCFullYear(), m:t.getUTCMonth()+1, d:t.getUTCDate() };
+  }
+  var WD = ['周日','周一','周二','周三','周四','周五','周六'];
+  function wdOf(y,m,d){ return WD[new Date(Date.UTC(y, m-1, d)).getUTCDay()]; }
+  function fmtDur(ms){
+    if (ms < 0) ms = 0;
+    var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return pad(h) + ':' + pad(m) + ':' + pad(sec);
+  }
+  function fmtClock(epoch){
+    var p = bjParts(epoch);
+    return pad(p.hh) + ':' + pad(p.mm) + ':' + pad(p.ss);
+  }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+
+  /* ================= 天气判定 ================= */
+  function wmo(code){
+    var v = WMO[code];
+    return v ? { label:v[0], icon:v[1] } : { label:'未知', icon:'🌡️' };
+  }
+  function judge(h){
+    var pop = (h && typeof h.pop === 'number') ? h.pop : 0;
+    var mm  = (h && typeof h.mm === 'number') ? h.mm : 0;
+    var code = (h && typeof h.code === 'number') ? h.code : -1;
+    var isRainCode = !!RAIN_CODES[code];
+    var isSnowCode = !!SNOW_CODES[code];
+    var wet = isRainCode || isSnowCode || pop >= 50 || mm >= 0.1;
+    var kind = 'dry';
+    if (wet) kind = isRainCode ? 'rain' : (isSnowCode ? 'snow' : 'rain');
+    return { wet: wet, kind: kind, pop: pop, mm: mm, code: code };
+  }
+  function bigTextOf(kind){ return kind === 'rain' ? '会下雨' : (kind === 'snow' ? '会下雪' : '不会下雨'); }
+  function shortVerdict(v){
+    if (!v || !v.wet) return '不下雨';
+    return v.kind === 'snow' ? '会下雪' : '会下雨';
+  }
+
+  /* ================= 数据获取与归一化 ================= */
+  function normalize(arr){
+    return arr.map(function(res){
+      var h = res.hourly || {};
+      var idx = Object.create(null);
+      (h.time || []).forEach(function(t, i){ idx[t] = i; });
+      return { idx: idx, h: h };
+    });
+  }
+  function snapshotData(){
+    return SNAPSHOT.points.map(function(p){
+      var idx = Object.create(null);
+      SNAPSHOT.days.forEach(function(d, i){ idx[d + 'T06:00'] = i; });
+      return { idx: idx, h: { precipitation_probability: p.pop, precipitation: p.mm, weather_code: p.code, temperature_2m: p.temp } };
+    });
+  }
+  function getHour(pt, key){
+    if (!pt) return null;
+    var i = pt.idx[key];
+    if (i === undefined) return null;
+    var h = pt.h, pr = h.precipitation_probability, mm = h.precipitation, cd = h.weather_code, tp = h.temperature_2m;
+    return {
+      pop:  (pr && pr[i] != null) ? pr[i] : null,
+      mm:   (mm && mm[i] != null) ? mm[i] : null,
+      code: (cd && cd[i] != null) ? cd[i] : null,
+      temp: (tp && tp[i] != null) ? tp[i] : null
+    };
+  }
+  function buildUrl(){
+    var q = [
+      'latitude=' + POINTS.map(function(p){ return p.lat; }).join(','),
+      'longitude=' + POINTS.map(function(p){ return p.lon; }).join(','),
+      'hourly=precipitation_probability,precipitation,weather_code,temperature_2m',
+      'timezone=Asia%2FShanghai',
+      'forecast_days=7'
+    ];
+    return API + '?' + q.join('&');
+  }
+  function currentPoints(){
+    if (state.source === 'live') return state.live;
+    if (state.source === 'snapshot') return state.snap;
+    return null;
+  }
+
+  var fetching = false;
+  function fetchData(manual){
+    if (fetching) return;
+    fetching = true;
+    if (manual){ state.loading = true; setRefreshUI(true); }
+    var ctrl = null, timer = null;
+    try {
+      ctrl = new AbortController();
+      timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 12000);
+    } catch(e){}
+    fetch(buildUrl(), { cache:'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then(function(res){
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function(json){
+        var arr = Array.isArray(json) ? json : [json];
+        if (!arr.length || !arr[0] || !arr[0].hourly) throw new Error('返回数据格式异常');
+        state.live = normalize(arr);
+        state.source = 'live';
+        state.updatedAt = Date.now();
+        state.error = null;
+      })
+      .catch(function(err){
+        state.error = (err && err.message) ? err.message : String(err);
+        if (!state.live){
+          state.snap = snapshotData();
+          state.source = 'snapshot';
+          state.updatedAt = null;
+        }
+      })
+      .then(function(){
+        if (timer) clearTimeout(timer);
+        fetching = false;
+        state.loading = false;
+        setRefreshUI(false);
+        render();
+      });
+  }
+  function setRefreshUI(on){
+    var b = document.getElementById('refreshBtn');
+    if (!b) return;
+    b.disabled = !!on;
+    b.textContent = on ? '刷新中…' : '刷新数据';
+  }
+
+  /* ================= 渲染 ================= */
+  function render(){
+    var pts = currentPoints();
+    var now = Date.now();
+    var p = bjParts(now);
+    var t6 = epochOfBJ(p.y, p.m, p.d, 6);
+    var t20 = epochOfBJ(p.y, p.m, p.d, 20);
+    state.phase = (now < t6 ? 'pre6' : (now < t20 ? 'day' : 'night')) + '|' + dateKey(p.y, p.m, p.d);
+
+    renderBanner();
+    renderNotifBtn();
+    renderUpdatedAt();
+
+    if (!pts){
+      document.getElementById('hero').className = 'card hero';
+      document.getElementById('hero').innerHTML = '<div class="empty">' +
+        (state.loading ? '正在获取浙警院明早 6 点的预报…' : '暂时拿不到天气数据，请点右上角「刷新数据」重试。') + '</div>';
+      document.getElementById('congrats').className = 'card congrats waiting';
+      document.getElementById('congrats').innerHTML = '<div class="cg-body"><div class="cg-sub">等待天气数据…</div></div>';
+      document.getElementById('weekBody').innerHTML = '<div class="empty">等待天气数据…</div>';
+      document.getElementById('distGrid').innerHTML = '';
+      document.getElementById('chart').innerHTML = '<div class="empty">等待天气数据…</div>';
+      document.getElementById('chSum').textContent = '';
+      var rt = document.getElementById('chTabs'); if (rt) rt.innerHTML = '';
+      var rd = document.getElementById('chDetail'); if (rd){ rd.innerHTML = ''; rd.style.display = 'none'; }
+      fxState.rain = false;
+      return;
+    }
+
+    renderHero(pts, now, p, t6);
+    renderCongrats(pts, now, p, t20);
+    renderChart(pts, now, p);
+    renderWeek(pts, now, p);
+    renderDistrict(pts, now, p);
+  }
+
+  function renderBanner(){
+    var b = document.getElementById('banner');
+    if (!b) return;
+    if (state.loading && !currentPoints()){
+      b.hidden = false;
+      b.innerHTML = '<div class="banner">正在获取实时天气数据…</div>';
+      return;
+    }
+    if (state.source === 'snapshot'){
+      b.hidden = false;
+      b.innerHTML = '<div class="banner warn">⚠️ 实时天气获取失败（' + esc(state.error || '网络异常') + '）。当前展示的是构建时快照（' + SNAPSHOT.at + '，北京时间），仅供参考，请点右上角「刷新数据」重试。</div>';
+      return;
+    }
+    if (state.error){
+      b.hidden = false;
+      b.innerHTML = '<div class="banner warn">⚠️ 刷新失败（' + esc(state.error) + '），当前显示的是 ' + fmtClock(state.updatedAt) + ' 获取的数据。</div>';
+      return;
+    }
+    b.hidden = true;
+    b.innerHTML = '';
+  }
+
+  function renderUpdatedAt(){
+    var el = document.getElementById('updatedAt');
+    if (!el) return;
+    if (state.source === 'live'){
+      el.innerHTML = '数据更新于 <b>' + fmtClock(state.updatedAt) + '</b>（北京时间）· 每 10 分钟自动刷新';
+    } else if (state.source === 'snapshot'){
+      el.innerHTML = '离线快照 <b>' + SNAPSHOT.at + '</b>（北京时间）· 实时数据获取失败';
+    } else {
+      el.textContent = '正在连接天气数据…';
+    }
+  }
+
+  function renderNotifBtn(){
+    var btn = document.getElementById('notifBtn');
+    if (!btn) return;
+    if (state.notifOn){
+      btn.textContent = '🔔 浏览器通知已开启（点击关闭）';
+      btn.className = 'btn ghost notif-btn on';
+    } else {
+      btn.textContent = '🔕 开启浏览器通知';
+      btn.className = 'btn ghost notif-btn';
+    }
+  }
+
+  /* ---------- Hero ---------- */
+  function renderHero(pts, now, p, t6){
+    var hero = document.getElementById('hero');
+    var main = pts[0];
+    var isToday = now < t6;
+    var td = isToday ? { y:p.y, m:p.m, d:p.d } : addDays(p.y, p.m, p.d, 1);
+    var tKey = dateKey(td.y, td.m, td.d);
+    var h = getHour(main, tKey + 'T06:00');
+
+    if (!h){
+      hero.className = 'card hero';
+      hero.innerHTML = '<div class="empty">暂时拿不到 ' + td.m + '月' + td.d + '日 06:00 的逐小时预报，请稍后刷新。</div>';
+      fxState.rain = false;
+      state.cd6 = 0;
+      return;
+    }
+
+    var v = judge(h);
+    var wm = wmo(h.code);
+    var pop = (h.pop == null) ? null : Math.round(h.pop);
+    var mm = (h.mm == null) ? 0 : h.mm;
+    var temp = (h.temp == null) ? '—' : Number(h.temp).toFixed(1);
+    var kindCls = v.kind === 'rain' ? 'is-rain' : (v.kind === 'snow' ? 'is-snow' : 'is-dry');
+    hero.className = 'card hero ' + kindCls;
+    fxState.rain = v.wet;
+
+    var targetEpoch = epochOfBJ(td.y, td.m, td.d, 6);
+    state.cd6 = targetEpoch;
+    var cdLabel = isToday ? '今早' : '明早';
+    var bigText = bigTextOf(v.kind);
+
+    var sub;
+    if (v.kind === 'dry'){
+      sub = wm.label + '，预计无降水，06:00 未达下雨标准';
+      if (pop != null && pop >= 30) sub = wm.label + '，降水概率 ' + pop + '%，但未达 50% 的下雨标准';
+    } else {
+      sub = wm.label + '，预计降水 ' + Number(mm).toFixed(1) + ' mm，记得留意天气变化';
+    }
+
+    // 今早已经揭晓的回顾
+    var recapHtml = '';
+    if (!isToday){
+      var h0 = getHour(main, dateKey(p.y, p.m, p.d) + 'T06:00');
+      if (h0){
+        var v0 = judge(h0);
+        var pop0 = (h0.pop == null) ? '—' : Math.round(h0.pop);
+        recapHtml = '<div class="recap ' + (v0.wet ? 'wet' : '') + '">今早 06:00 已揭晓：<b>' + shortVerdict(v0) + '</b>（降水概率 ' + pop0 + '%）</div>';
+      }
+    }
+
+    // 6 点前后三小时
+    var tlHtml = '';
+    [5, 6, 7].forEach(function(hh){
+      var hx = getHour(main, tKey + 'T' + pad(hh) + ':00');
+      var vx = hx ? judge(hx) : null;
+      var wx = hx ? wmo(hx.code) : { icon:'·', label:'—' };
+      var px = (hx && hx.pop != null) ? Math.round(hx.pop) + '%' : '—';
+      var mx = (hx && hx.mm != null) ? Number(hx.mm).toFixed(1) + 'mm' : '—';
+      tlHtml += '<div class="tl-cell' + (hh === 6 ? ' focus' : '') + '">' +
+        '<span class="tl-t">' + pad(hh) + ':00</span>' +
+        '<span class="tl-ico">' + (hx ? wx.icon : '·') + '</span>' +
+        '<span class="tl-p">' + px + '</span>' +
+        '<span class="tl-mm">' + mx + '</span>' +
+        '</div>';
+    });
+
+    var popForRing = (pop == null) ? 0 : Math.max(0, Math.min(100, pop));
+    var ringColor = v.wet ? '#6fb6ff' : '#ffc76b';
+
+    hero.innerHTML =
+      '<div class="hero-main">' +
+        '<div class="kicker"><span class="dot"></span>下一次判定 · ' + (isToday ? '今早' : '明早') + ' ' + td.m + '月' + td.d + '日 ' + wdOf(td.y, td.m, td.d) + ' 06:00</div>' +
+        '<div class="loc"><span class="pin">📍</span>浙江警察学院 <span class="loc-sub">杭州市滨江区滨文路 555 号</span></div>' +
+        '<div class="verdict"><span class="v-icon">' + wm.icon + '</span><span class="v-text">' + bigText + '</span></div>' +
+        '<div class="v-sub">' + sub + '</div>' +
+        '<div class="cd"><span>距' + cdLabel + ' 6:00 还有</span><b data-tick="cd6">--:--:--</b></div>' +
+        recapHtml +
+      '</div>' +
+      '<div class="hero-side">' +
+        '<div class="ring" style="--p:' + popForRing + ';--ringc:' + ringColor + '">' +
+          '<div class="ring-in"><b>' + (pop == null ? '—' : pop) + '<i>%</i></b><span>降水概率</span></div>' +
+        '</div>' +
+      '</div>' +
+      // 三个关键数字放大展示
+      '<div class="stats">' +
+        '<div class="stat"><span class="s-ico" aria-hidden="true">💧</span><div class="s-body"><span class="s-lab">降水量</span><span class="s-val">' + Number(mm).toFixed(1) + '<i>mm</i></span></div></div>' +
+        '<div class="stat"><span class="s-ico" aria-hidden="true">' + wm.icon + '</span><div class="s-body"><span class="s-lab">天气</span><span class="s-val">' + wm.label + '</span></div></div>' +
+        '<div class="stat"><span class="s-ico" aria-hidden="true">🌡️</span><div class="s-body"><span class="s-lab">气温</span><span class="s-val">' + temp + '<i>℃</i></span></div></div>' +
+      '</div>' +
+      '<div class="tl">' +
+        '<div class="tl-cap">' + td.m + '月' + td.d + '日 · 6 点前后（概率 / 降水量）</div>' +
+        '<div class="tl-cells">' + tlHtml + '</div>' +
+      '</div>';
+  }
+
+  /* ---------- 20:00 推送卡 ---------- */
+  function renderCongrats(pts, now, p, t20){
+    var el = document.getElementById('congrats');
+    var main = pts[0];
+    var tm = addDays(p.y, p.m, p.d, 1);
+    var tKey = dateKey(tm.y, tm.m, tm.d);
+    var h = getHour(main, tKey + 'T06:00');
+    var v = h ? judge(h) : null;
+    var wm = h ? wmo(h.code) : null;
+    var pop = (h && h.pop != null) ? Math.round(h.pop) : null;
+    var mm = (h && h.mm != null) ? h.mm : 0;
+    var dateTxt = tm.m + '月' + tm.d + '日 ' + wdOf(tm.y, tm.m, tm.d) + ' 06:00';
+    var wetWord = v && v.kind === 'snow' ? '会下雪' : '会下雨';
+    var html = '';
+    var cls = 'waiting';
+    state.cd20 = 0;
+
+    if (now < t20){
+      state.cd20 = t20;
+      var pv = '';
+      if (v){
+        pv = v.wet
+          ? '<span class="pv sad">🌧️ 按当前预报：会下雨 → 20:00 你会收到「' + MSG_RAIN + '」</span>'
+          : '<span class="pv fight">🌤️ 按当前预报：不会下雨 → 20:00 你会收到「' + MSG_NO + '」</span>';
+      }
+      html =
+        '<div class="cg-icon" aria-hidden="true"><span class="cg-num">20<i>:</i>00</span></div>' +
+        '<div class="cg-body">' +
+          '<div class="cg-badge">每晚 20:00 · 无论下不下雨都推送</div>' +
+          '<div class="cg-title">距今晚推送还有 <b class="mono" data-tick="cd20">--:--:--</b></div>' +
+          '<div class="cg-sub">推送内容：' + dateTxt + ' · 浙江警察学院<br>' + pv + '</div>' +
+        '</div>' +
+        '<div class="cg-side">' + (h ? '<div class="mini-verdict ' + (v.wet ? 'wet' : '') + '">' + wm.icon + ' ' + shortVerdict(v) + ' · ' + (pop == null ? '—' : pop + '%') + '</div>' : '') + '</div>';
+    } else {
+      if (v && v.wet){
+        cls = 'sad';
+        html =
+          '<div class="cg-icon" aria-hidden="true">😭</div>' +
+          '<div class="cg-body">' +
+            '<div class="cg-badge sad">20:00 · 已推送</div>' +
+            '<div class="cg-title sad">' + MSG_RAIN + '</div>' +
+            '<div class="cg-sub">明天早上 6 点，浙警院' + wetWord + ' · ' + wm.label + ' · 降水概率 ' + (pop == null ? '—' : pop + '%') + ' · 预计 ' + Number(mm).toFixed(1) + ' mm</div>' +
+          '</div>';
+      } else if (v){
+        cls = 'fight';
+        html =
+          '<div class="cg-icon" aria-hidden="true">🔥</div>' +
+          '<div class="cg-body">' +
+            '<div class="cg-badge fight">20:00 · 已推送</div>' +
+            '<div class="cg-title fight">' + MSG_NO + '</div>' +
+            '<div class="cg-sub">明天早上 6 点，浙警院不会下雨 · ' + wm.label + ' · 降水概率 ' + (pop == null ? '—' : pop + '%') + ' · 预计无降水</div>' +
+          '</div>' +
+          '<div class="cg-side"><div class="stamp">准备<br>斗争</div></div>';
+      } else {
+        html = '<div class="cg-body"><div class="cg-sub">明天 06:00 的预报暂时拿不到，稍后刷新再试。</div></div>';
+      }
+    }
+    el.className = 'card congrats ' + cls;
+    el.innerHTML = html;
+  }
+
+  /* ---------- 每小时降水概率图表（选中日期的 24 小时，可左右拖动） ---------- */
+  function chartDetailHtml(meta){
+    var wet = meta.kind !== 'dry';
+    var tag = wet ? (meta.kind === 'snow' ? '会下雪' : '会下雨') : '不会下雨';
+    return '<span class="d-time">' + meta.time + '</span>' +
+      '<span class="d-wx">' + meta.wx + '</span>' +
+      '<span class="d-pop' + (wet ? '' : ' dry') + '">降水概率 ' + meta.pop + '%</span>' +
+      '<span class="d-mm">降水量 ' + meta.mm + ' mm</span>' +
+      '<span class="d-tag ' + (wet ? 'wet' : 'dry') + '">' + tag + '</span>';
+  }
+  function renderChart(pts, now, p){
+    var box = document.getElementById('chart');
+    var tabsEl = document.getElementById('chTabs');
+    var detailEl = document.getElementById('chDetail');
+    var sumEl = document.getElementById('chSum');
+    var main = pts[0];
+    var idx = state.chartDay || 0;
+    if (idx < 0) idx = 0;
+    if (idx > 6) idx = 6;
+    state.chartDay = idx;
+    var hourSel = (state.chartHour == null) ? 6 : state.chartHour;
+
+    // 日期标签（7 天）
+    var tabs = '';
+    for (var k = 0; k < 7; k++){
+      var Dk = addDays(p.y, p.m, p.d, k);
+      var h6 = getHour(main, dateKey(Dk.y, Dk.m, Dk.d) + 'T06:00');
+      var v6 = h6 ? judge(h6) : null;
+      var lab = k === 0 ? '今天' : (k === 1 ? '明天' : wdOf(Dk.y, Dk.m, Dk.d));
+      tabs += '<button type="button" class="ch-tab ' + (v6 && v6.wet ? 'wet' : 'dry') + (k === idx ? ' on' : '') + '" data-day="' + k + '">' +
+        '<b>' + Dk.m + '/' + Dk.d + '</b><span>' + lab + '</span><i class="tab-dot"></i></button>';
+    }
+    tabsEl.innerHTML = tabs;
+
+    // 选中日期的 24 个整点
+    var D = addDays(p.y, p.m, p.d, idx);
+    var dk = dateKey(D.y, D.m, D.d);
+    var cols = '';
+    var wetHours = 0, validHours = 0;
+    var detailMap = {};
+    for (var hh = 0; hh < 24; hh++){
+      var tLabel = pad(hh) + ':00';
+      var h = getHour(main, dk + 'T' + tLabel);
+      if (h){
+        validHours++;
+        var v = judge(h);
+        var wm = wmo(h.code);
+        var pop = (h.pop == null) ? 0 : Math.max(0, Math.min(100, Math.round(h.pop)));
+        var mm = (h.mm == null) ? 0 : Number(h.mm);
+        if (v.wet) wetHours++;
+        var meta = { time: D.m + '/' + D.d + ' ' + tLabel, wx: wm.icon + ' ' + wm.label, pop: pop, mm: mm.toFixed(1), kind: v.kind };
+        detailMap[hh] = meta;
+        cols += '<div class="h-col ' + (v.wet ? 'wet' : 'dry') + (hh === 6 ? ' judge' : '') + (hh === hourSel ? ' sel' : '') + '"' +
+          ' data-hh="' + hh + '" data-time="' + meta.time + '" data-wx="' + esc(meta.wx) + '" data-pop="' + pop + '" data-mm="' + meta.mm + '" data-kind="' + v.kind + '">' +
+          '<div class="h-track">' +
+            '<div class="h-bar" style="height:' + pop + '%"></div>' +
+            '<div class="h-val" style="bottom:' + pop + '%">' + pop + '<i>%</i></div>' +
+          '</div>' +
+          '<div class="h-time">' + tLabel + '</div>' +
+          (hh === 6 ? '<div class="h-flag">判定点</div>' : '') +
+        '</div>';
+      } else {
+        cols += '<div class="h-col dry" data-hh="' + hh + '">' +
+          '<div class="h-track"></div>' +
+          '<div class="h-time">' + tLabel + '</div>' +
+        '</div>';
+      }
+    }
+
+    box.innerHTML =
+      '<div class="h-body">' +
+        '<div class="h-axis"><span class="a100">100%</span><span class="a50">50%</span><span class="a0">0%</span></div>' +
+        '<div class="h-scroll">' +
+          '<div class="h-plot">' +
+            '<div class="h-gl g100"></div><div class="h-gl g50"></div><div class="h-gl g0"></div>' +
+            '<div class="h-cols">' + cols + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="h-drag" aria-label="拖动查看 24 小时"><div class="h-thumb"></div></div>';
+
+    // 详情条
+    if (detailEl){
+      var dm = detailMap[hourSel] || detailMap[6] || detailMap[Object.keys(detailMap)[0]];
+      if (dm){
+        detailEl.style.display = '';
+        detailEl.innerHTML = chartDetailHtml(dm);
+      } else {
+        detailEl.style.display = 'none';
+        detailEl.innerHTML = '';
+      }
+    }
+
+    if (sumEl){
+      sumEl.textContent = validHours
+        ? D.m + '/' + D.d + ' 共 ' + validHours + ' 小时，其中 ' + wetHours + ' 小时会下雨'
+        : '';
+    }
+
+    // 绑定鼠标拖动滚动、自定义拖动条，并把 06:00 判定点滚到视野中间
+    var sc = box.querySelector('.h-scroll');
+    if (sc){
+      bindChartDrag(sc);
+      var jc = sc.querySelector('.h-col.judge');
+      if (jc){
+        var target = jc.offsetLeft - (sc.clientWidth - jc.offsetWidth) / 2;
+        sc.scrollLeft = Math.max(0, target);
+      }
+      bindChartDragBar(box, sc);
+    }
+  }
+  function bindChartDragBar(box, sc){
+    var drag = box.querySelector('.h-drag');
+    var thumb = drag ? drag.querySelector('.h-thumb') : null;
+    if (!drag || !thumb) return;
+    function syncThumb(){
+      var tw = drag.clientWidth;
+      var sw = sc.scrollWidth, cw = sc.clientWidth;
+      var max = sw - cw;
+      drag.style.visibility = (max > 0 && tw > 0) ? 'visible' : 'hidden';
+      if (max <= 0 || tw <= 0) return;
+      var w = Math.max(34, Math.round(tw * cw / sw));
+      var x = (sc.scrollLeft / max) * (tw - w);
+      thumb.style.width = w + 'px';
+      thumb.style.left = Math.round(x) + 'px';
+    }
+    var td = false, tx0 = 0, tl0 = 0;
+    drag.addEventListener('pointerdown', function(e){
+      var max = sc.scrollWidth - sc.clientWidth;
+      if (max <= 0) return;
+      var tw = drag.clientWidth, w = thumb.offsetWidth;
+      if (e.target === thumb){
+        td = true; tx0 = e.clientX; tl0 = sc.scrollLeft;
+      } else {
+        var px = e.clientX - drag.getBoundingClientRect().left;
+        sc.scrollLeft = Math.max(0, Math.min(max, ((px - w / 2) / Math.max(1, tw - w)) * max));
+        td = true; tx0 = e.clientX; tl0 = sc.scrollLeft;
+      }
+      drag.classList.add('dragging');
+      try { drag.setPointerCapture(e.pointerId); } catch(err){}
+      e.preventDefault();
+      syncThumb();
+    });
+    drag.addEventListener('pointermove', function(e){
+      if (!td) return;
+      var max = sc.scrollWidth - sc.clientWidth;
+      var tw = drag.clientWidth, w = thumb.offsetWidth;
+      var ratio = max / Math.max(1, tw - w);
+      sc.scrollLeft = Math.max(0, Math.min(max, tl0 + (e.clientX - tx0) * ratio));
+      syncThumb();
+    });
+    function dend(){ td = false; drag.classList.remove('dragging'); }
+    drag.addEventListener('pointerup', dend);
+    drag.addEventListener('pointercancel', dend);
+    sc.addEventListener('scroll', syncThumb, { passive: true });
+    syncThumb();
+    if (window.__zjpcSyncThumb) window.removeEventListener('resize', window.__zjpcSyncThumb);
+    window.__zjpcSyncThumb = syncThumb;
+    window.addEventListener('resize', syncThumb);
+  }
+  function bindChartDrag(sc){
+    var down = false, moved = false, sx = 0, sl = 0;
+    sc.addEventListener('pointerdown', function(e){
+      if (e.pointerType === 'touch') return; // 触屏走原生横向滚动
+      down = true; moved = false; sx = e.clientX; sl = sc.scrollLeft;
+      sc.classList.add('dragging');
+      try { sc.setPointerCapture(e.pointerId); } catch(err){}
+    });
+    sc.addEventListener('pointermove', function(e){
+      if (!down) return;
+      var dx = e.clientX - sx;
+      if (Math.abs(dx) > 4) moved = true;
+      sc.scrollLeft = sl - dx;
+    });
+    function end(){ if (!down) return; down = false; sc.classList.remove('dragging'); }
+    sc.addEventListener('pointerup', end);
+    sc.addEventListener('pointercancel', end);
+    sc.addEventListener('click', function(e){
+      if (moved){ e.preventDefault(); e.stopPropagation(); moved = false; }
+    }, true);
+  }
+  function refreshChart(){
+    var pts = currentPoints();
+    if (!pts) return;
+    renderChart(pts, Date.now(), bjParts(Date.now()));
+  }
+  function onChartClick(e){
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var tab = t.closest('.ch-tab');
+    if (tab){
+      var k = parseInt(tab.getAttribute('data-day'), 10);
+      state.chartDay = isNaN(k) ? 0 : k;
+      state.chartHour = 6;
+      refreshChart();
+      return;
+    }
+    var col = t.closest('.h-col');
+    if (col && col.hasAttribute('data-pop')){
+      var hh = parseInt(col.getAttribute('data-hh'), 10);
+      if (isNaN(hh)) return;
+      state.chartHour = hh;
+      var prev = col.parentNode ? col.parentNode.querySelector('.h-col.sel') : null;
+      if (prev) prev.classList.remove('sel');
+      col.classList.add('sel');
+      var detailEl = document.getElementById('chDetail');
+      if (detailEl){
+        detailEl.style.display = '';
+        detailEl.innerHTML = chartDetailHtml({
+          time: col.getAttribute('data-time'),
+          wx: col.getAttribute('data-wx'),
+          pop: col.getAttribute('data-pop'),
+          mm: col.getAttribute('data-mm'),
+          kind: col.getAttribute('data-kind')
+        });
+      }
+    }
+  }
+
+  /* ---------- 7 天列表 ---------- */
+  function renderWeek(pts, now, p){
+    var main = pts[0];
+    var t6 = epochOfBJ(p.y, p.m, p.d, 6);
+    var targetIdx = now < t6 ? 0 : 1;
+    var html = '<div class="wk-row wk-head"><span>日期</span><span>06:00 天气</span><span>降水概率</span><span>判定</span><span style="text-align:right">前一天 20:00 推送</span></div>';
+
+    for (var k = 0; k < 7; k++){
+      var D = addDays(p.y, p.m, p.d, k);
+      var key = dateKey(D.y, D.m, D.d);
+      var h = getHour(main, key + 'T06:00');
+      var prev = addDays(D.y, D.m, D.d, -1);
+      var revealEpoch = epochOfBJ(prev.y, prev.m, prev.d, 20);
+      var announced = now >= revealEpoch;
+      var label = k === 0 ? '今天' : (k === 1 ? '明天' : wdOf(D.y, D.m, D.d));
+      var rowCls = 'wk-row' + (k === 0 ? ' today' : '') + (k === targetIdx ? ' target' : '');
+
+      if (!h){
+        html += '<div class="' + rowCls + '">' +
+          '<div class="wk-date"><b>' + D.m + '/' + D.d + '</b><span>' + label + '</span></div>' +
+          '<div class="wk-wx"><span class="wx-name">暂无预报</span></div>' +
+          '<div class="wk-pop"><span>—</span></div>' +
+          '<div class="wk-badge"><span class="tag dry">—</span></div>' +
+          '<div class="wk-congr"><span class="cg wait">—</span></div>' +
+        '</div>';
+        continue;
+      }
+
+      var v = judge(h);
+      var wm = wmo(h.code);
+      var pop = (h.pop == null) ? 0 : Math.round(h.pop);
+      var popTxt = (h.pop == null) ? '—' : pop + '%';
+      var mm = (h.mm == null) ? 0 : h.mm;
+      var temp = (h.temp == null) ? '—' : Number(h.temp).toFixed(1);
+      var kindCls = 'dry';
+      if (v.kind === 'rain') kindCls = 'dry'; // 行内只用 dry 控制配色，rain 单独加
+      rowCls += v.wet ? ' wet' : ' dry';
+
+      var tagCls = v.kind === 'rain' ? 'rain' : (v.kind === 'snow' ? 'snow' : 'dry');
+      var bigText = bigTextOf(v.kind);
+
+      var cgHtml;
+      if (announced){
+        cgHtml = v.wet
+          ? '<span class="cg yes" title="' + MSG_RAIN + '">😭 已推送</span>'
+          : '<span class="cg fight" title="' + MSG_NO + '">🔥 已推送</span>';
+      } else {
+        var when = (k === 1) ? '今晚 20:00' : (prev.m + '/' + prev.d + ' 20:00');
+        cgHtml = '<span class="cg wait">⏳ 待推送 · ' + when + '</span>';
+      }
+
+      html += '<div class="' + rowCls + '">' +
+        '<div class="wk-date"><b>' + D.m + '/' + D.d + '</b><span>' + label + '</span></div>' +
+        '<div class="wk-wx"><span class="wx-ico">' + wm.icon + '</span><span class="wx-name">' + wm.label + '</span><em class="wx-meta">' + temp + '℃ · ' + Number(mm).toFixed(1) + ' mm</em></div>' +
+        '<div class="wk-pop"><div class="bar"><i style="width:' + Math.max(0, Math.min(100, pop)) + '%"></i></div><span>' + popTxt + '</span></div>' +
+        '<div class="wk-badge"><span class="tag ' + tagCls + '">' + bigText + '</span></div>' +
+        '<div class="wk-congr">' + cgHtml + '</div>' +
+      '</div>';
+    }
+    document.getElementById('weekBody').innerHTML = html;
+  }
+
+  /* ---------- 滨江各片区 ---------- */
+  function renderDistrict(pts, now, p){
+    var t6 = epochOfBJ(p.y, p.m, p.d, 6);
+    var td = now < t6 ? { y:p.y, m:p.m, d:p.d } : addDays(p.y, p.m, p.d, 1);
+    var tKey = dateKey(td.y, td.m, td.d);
+    document.getElementById('distMeta').textContent = td.m + '月' + td.d + '日 06:00 · 北京时间 · 与主判定同一时刻';
+
+    var html = '';
+    for (var i = 0; i < POINTS.length; i++){
+      var meta = POINTS[i];
+      var pt = pts[i];
+      var h = getHour(pt, tKey + 'T06:00');
+      var cls = 'dp' + (meta.main ? ' main' : '');
+      var vText = '暂无', pText = '—', icon = '';
+      if (h){
+        var v = judge(h);
+        var wm = wmo(h.code);
+        if (v.wet) cls += ' wet';
+        vText = bigTextOf(v.kind);
+        pText = (h.pop == null) ? '—' : Math.round(h.pop) + '%';
+        icon = wm.icon + ' ';
+      }
+      html += '<div class="' + cls + '">' +
+        '<div class="dp-top"><span class="dp-name">' + meta.name + '</span>' + (meta.main ? '<span class="dp-flag">主判定点</span>' : '') + '</div>' +
+        '<div class="dp-sub">' + meta.sub + '</div>' +
+        '<div class="dp-res"><span class="dp-v">' + icon + vText + '</span><span class="dp-p">' + pText + '</span></div>' +
+      '</div>';
+    }
+    document.getElementById('distGrid').innerHTML = html;
+  }
+
+  /* ================= 每秒 tick ================= */
+  var lastNotifyMin = '';
+  function tick(){
+    var now = Date.now();
+    var p = bjParts(now);
+    var clock = document.getElementById('clock');
+    if (clock) clock.textContent = pad(p.hh) + ':' + pad(p.mm) + ':' + pad(p.ss);
+
+    var ticks = document.querySelectorAll('[data-tick]');
+    for (var i = 0; i < ticks.length; i++){
+      var el = ticks[i], k = el.getAttribute('data-tick');
+      if (k === 'cd6' && state.cd6) el.textContent = fmtDur(state.cd6 - now);
+      if (k === 'cd20' && state.cd20) el.textContent = fmtDur(state.cd20 - now);
+    }
+
+    var t6 = epochOfBJ(p.y, p.m, p.d, 6);
+    var t20 = epochOfBJ(p.y, p.m, p.d, 20);
+    var phase = (now < t6 ? 'pre6' : (now < t20 ? 'day' : 'night')) + '|' + dateKey(p.y, p.m, p.d);
+    if (state.phase && phase !== state.phase){
+      state.phase = phase;
+      render();
+    }
+    try { checkNotify(now, p); } catch(e){}
+  }
+
+  /* ================= 浏览器通知（页面开着时生效） ================= */
+  function notify(title, body){
+    try {
+      if ('Notification' in window && Notification.permission === 'granted'){
+        new Notification(title, { body: body, tag: 'zjpc-rain-' + Date.now() });
+      }
+    } catch(e){}
+  }
+  function checkNotify(now, p){
+    if (!state.notifOn) return;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    var hm = dateKey(p.y, p.m, p.d) + ' ' + pad(p.hh) + ':' + pad(p.mm);
+    if (hm === lastNotifyMin) return;
+    lastNotifyMin = hm;
+    var pts = currentPoints();
+    if (!pts) return;
+
+    if (p.hh === 20 && p.mm === 0){
+      var k20 = 'zjpc_n20_' + dateKey(p.y, p.m, p.d);
+      try { if (localStorage.getItem(k20) === '1') return; localStorage.setItem(k20, '1'); } catch(e){}
+      var tm = addDays(p.y, p.m, p.d, 1);
+      var h = getHour(pts[0], dateKey(tm.y, tm.m, tm.d) + 'T06:00');
+      if (!h) return;
+      var v = judge(h);
+      var pop = (h.pop == null) ? '—' : Math.round(h.pop) + '%';
+      if (v.wet) notify(MSG_RAIN, '明天早上 6 点，浙警院' + (v.kind === 'snow' ? '会下雪' : '会下雨') + '（降水概率 ' + pop + '）。');
+      else notify(MSG_NO, '明天早上 6 点，浙警院不会下雨（降水概率 ' + pop + '）。');
+    }
+    if (p.hh === 6 && p.mm === 0){
+      var k06 = 'zjpc_n06_' + dateKey(p.y, p.m, p.d);
+      try { if (localStorage.getItem(k06) === '1') return; localStorage.setItem(k06, '1'); } catch(e){}
+      var h0 = getHour(pts[0], dateKey(p.y, p.m, p.d) + 'T06:00');
+      if (!h0) return;
+      var v0 = judge(h0);
+      var pop0 = (h0.pop == null) ? '—' : Math.round(h0.pop) + '%';
+      notify('⏰ 六点雨报', '今早 6 点，浙警院' + (v0.wet ? (v0.kind === 'snow' ? '会下雪' : '会下雨') : '不会下雨') + '（降水概率 ' + pop0 + '%）。' + (v0.wet ? MSG_RAIN : MSG_NO));
+    }
+  }
+  function toggleNotif(){
+    if (!('Notification' in window)){ alert('当前浏览器不支持系统通知'); return; }
+    if (state.notifOn){
+      state.notifOn = false;
+      try { localStorage.removeItem('zjpc_rain_notif'); } catch(e){}
+      renderNotifBtn();
+      return;
+    }
+    var ask = function(){
+      if (Notification.permission === 'granted'){
+        state.notifOn = true;
+        try { localStorage.setItem('zjpc_rain_notif', '1'); } catch(e){}
+        renderNotifBtn();
+        notify('六点雨报 · 通知已开启', '页面开着时，每天 06:00 和 20:00 会在这里提醒你。');
+      } else if (Notification.permission === 'denied'){
+        alert('通知权限被拒绝了，可以在浏览器的网站设置里重新允许通知。');
+      } else {
+        alert('没有拿到通知权限，可以再点一次试试。');
+      }
+    };
+    if (Notification.permission === 'default'){
+      try {
+        var pr = Notification.requestPermission(ask);
+        if (pr && pr.then) pr.then(ask);
+      } catch(e){ ask(); }
+    } else {
+      ask();
+    }
+  }
+
+  /* ================= 背景特效：星空 / 雨丝 / 彩带 ================= */
+  var fx = document.getElementById('fx');
+  var fxc = fx.getContext('2d');
+  var stars = [], drops = [], confs = [];
+  var FW = 0, FH = 0;
+  function resizeFx(){
+    var w = window.innerWidth, h = window.innerHeight;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fx.width = Math.floor(w * dpr);
+    fx.height = Math.floor(h * dpr);
+    fx.style.width = w + 'px';
+    fx.style.height = h + 'px';
+    fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    makeStars(w, h);
+    makeDrops(w, h);
+  }
+  function makeStars(w, h){
+    stars = [];
+    var n = Math.round(Math.min(130, Math.max(60, w / 12)));
+    for (var i = 0; i < n; i++){
+      stars.push({ x: Math.random() * w, y: Math.random() * h * 0.85, r: Math.random() * 1.3 + 0.3, ph: Math.random() * 6.28, sp: 0.5 + Math.random() * 1.3 });
+    }
+  }
+  function makeDrops(w, h){
+    drops = [];
+    var n = Math.round(Math.min(170, Math.max(70, w / 9)));
+    for (var i = 0; i < n; i++){
+      drops.push({ x: Math.random() * w, y: Math.random() * h, len: 10 + Math.random() * 18, sp: 520 + Math.random() * 460, drift: 0.12 + Math.random() * 0.1, a: 0.10 + Math.random() * 0.22 });
+    }
+  }
+  function fireConfetti(){
+    var colors = ['#ffd166', '#ff8fc7', '#8fe3ff', '#7cf2c8', '#b79bff', '#ffb26b'];
+    var w = window.innerWidth, h = window.innerHeight;
+    for (var i = 0; i < 170; i++){
+      confs.push({
+        x: w * 0.5 + (Math.random() - 0.5) * w * 0.6,
+        y: h * 0.38 + (Math.random() - 0.5) * 90,
+        vx: (Math.random() - 0.5) * 640,
+        vy: -Math.random() * 700 - 160,
+        g: 900 + Math.random() * 240,
+        w: 5 + Math.random() * 7, h: 8 + Math.random() * 8,
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 12,
+        c: colors[i % colors.length], life: 3.0 + Math.random() * 1.6, t: 0,
+        sway: Math.random() * 6.28
+      });
+    }
+  }
+  var lastT = 0;
+  function loop(t){
+    if (!lastT) lastT = t;
+    var dt = Math.min(0.05, (t - lastT) / 1000);
+    lastT = t;
+    var w = window.innerWidth, h = window.innerHeight;
+    fxc.clearRect(0, 0, w, h);
+
+    // 星星
+    for (var i = 0; i < stars.length; i++){
+      var s = stars[i];
+      s.ph += dt * s.sp;
+      var a = 0.30 + 0.34 * (0.5 + 0.5 * Math.sin(s.ph));
+      fxc.globalAlpha = a;
+      fxc.fillStyle = '#cfe0ff';
+      fxc.beginPath();
+      fxc.arc(s.x, s.y, s.r, 0, 6.283);
+      fxc.fill();
+    }
+    fxc.globalAlpha = 1;
+
+    // 雨丝
+    if (fxState.rain){
+      fxc.lineWidth = 1;
+      for (var j = 0; j < drops.length; j++){
+        var d = drops[j];
+        d.y += d.sp * dt;
+        d.x += d.sp * dt * d.drift;
+        if (d.y > h + 24){ d.y = -24 - Math.random() * h * 0.35; d.x = Math.random() * (w + 60) - 30; }
+        if (d.x > w + 24) d.x = -24;
+        fxc.strokeStyle = 'rgba(150,200,255,' + d.a.toFixed(3) + ')';
+        fxc.beginPath();
+        fxc.moveTo(d.x, d.y);
+        fxc.lineTo(d.x - d.len * d.drift, d.y - d.len);
+        fxc.stroke();
+      }
+    }
+
+    // 彩带
+    for (var k = confs.length - 1; k >= 0; k--){
+      var c = confs[k];
+      c.t += dt;
+      if (c.t > c.life){ confs.splice(k, 1); continue; }
+      c.vy += c.g * dt;
+      c.x += c.vx * dt + Math.sin(c.t * 3 + c.sway) * 26 * dt;
+      c.y += c.vy * dt;
+      c.rot += c.vr * dt;
+      fxc.save();
+      fxc.globalAlpha = c.t > c.life - 0.8 ? Math.max(0, (c.life - c.t) / 0.8) : 1;
+      fxc.translate(c.x, c.y);
+      fxc.rotate(c.rot);
+      fxc.fillStyle = c.c;
+      fxc.fillRect(-c.w / 2, -c.h / 2, c.w, c.h * Math.abs(Math.cos(c.t * 5 + c.sway)));
+      fxc.restore();
+    }
+    fxc.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  }
+
+  /* ================= 启动 ================= */
+  function init(){
+    resizeFx();
+    requestAnimationFrame(loop);
+    window.addEventListener('resize', function(){ resizeFx(); });
+
+    var rb = document.getElementById('refreshBtn');
+    if (rb) rb.addEventListener('click', function(){ fetchData(true); });
+    var nb = document.getElementById('notifBtn');
+    if (nb) nb.addEventListener('click', toggleNotif);
+    var cc = document.getElementById('chartCard');
+    if (cc) cc.addEventListener('click', onChartClick);
+
+    render();          // 先渲染加载态
+    fetchData(false);  // 拉实时数据
+    setInterval(tick, 500);
+    tick();
+
+    // 每 10 分钟自动刷新；回到页面时若数据已超过 10 分钟也刷新
+    setInterval(function(){ if (!document.hidden) fetchData(false); }, 10 * 60 * 1000);
+    document.addEventListener('visibilitychange', function(){
+      if (!document.hidden && state.updatedAt && (Date.now() - state.updatedAt > 10 * 60 * 1000)) fetchData(false);
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

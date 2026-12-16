@@ -1,0 +1,17 @@
+name = "liudian-yubao"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+# Cron Trigger 使用 UTC 时间：
+#   0 12 * * *  → 北京时间 20:00（晚间场，判定次日 06:00）
+#   0 22 * * *  → 北京时间次日 06:00（早间场，判定当天 06:00）
+[triggers]
+crons = ["0 12 * * *", "0 22 * * *"]
+
+[vars]
+SITE_URL = "https://icn41zimodf0.doubao.link/app/app_17m1qwgbkb0"
+
+# 以下两个请用 Secret 配置（不要写在本文件里）：
+#   wrangler secret put DINGTALK_WEBHOOK
+#   wrangler secret put DINGTALK_SECRET
