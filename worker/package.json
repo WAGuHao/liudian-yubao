@@ -1,9 +1,0 @@
-{
-  "name": "liudian-yubao",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "preview": "node test-local.mjs",
-    "deploy": "wrangler deploy"
-  }
-}
